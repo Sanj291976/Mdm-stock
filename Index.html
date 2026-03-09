@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rice Stock Book</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow-x:hidden;font-family:Arial,sans-serif;font-size:12px}
+body{display:flex;flex-direction:column;height:100vh}
+
+/* TABS */
+.tabbar{display:flex;flex-shrink:0}
+.tab{flex:1;padding:10px 6px;text-align:center;font-size:13px;font-weight:800;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tab.mdm{background:#0a0e0c;color:#555;border-bottom-color:transparent}
+.tab.blv{background:#0e0a00;color:#665533;border-bottom-color:transparent}
+.tab.mdm.active{color:#3dcc78;border-bottom-color:#3dcc78}
+.tab.blv.active{color:#f5b731;border-bottom-color:#f5b731}
+
+/* PAGES */
+.page{display:none;flex-direction:column;flex:1;overflow:hidden}
+.page.active{display:flex}
+
+/* MDM colors */
+.mdm-page{background:#0a0e0c;color:#c8d8c0}
+.mdm-page .hdr{background:#0f1a10;border-bottom:2px solid #3dcc78}
+.mdm-page .hdr-title{color:#3dcc78}
+.mdm-page .summary{background:#1a2e1a}
+.mdm-page .sbox{background:#0f1a10}
+.mdm-page .ob-inp{border-bottom-color:#3dcc78;color:#3dcc78}
+.mdm-page .toolbar{background:#111a11;border-bottom-color:#1a2e1a}
+.mdm-page .tadd{background:#2e9e5b;color:#fff}
+.mdm-page .tprint{background:#3dcc78;color:#0a0e0c}
+.mdm-page .date-inp{background:#0f1a10;border-color:#1a2e1a;color:#c8d8c0}
+.mdm-page .date-inp:focus{border-color:#3dcc78}
+.mdm-page thead tr{background:#111a11;border-bottom:2px solid #3dcc78}
+.mdm-page th{color:#3dcc78}
+.mdm-page .dsep td{background:#111a11;color:#3dcc78;border-top-color:#1a2e1a}
+.mdm-page .obr td{background:rgba(61,204,120,.07);border-bottom:2px solid #3dcc78}
+.mdm-page .cbr td{background:rgba(68,136,255,.06);border-top:2px solid #4488ff}
+.mdm-page .xb{color:#1a2e1a}
+.mdm-page .ftr{background:#0f1a10;border-top-color:#1a2e1a}
+.mdm-page .modal{background:#111a11;border-color:#1a2e1a}
+.mdm-page .minp{background:#0f1a10;border-color:#1a2e1a;color:#c8d8c0}
+.mdm-page .minp:focus{border-color:#3dcc78}
+.mdm-page .mbsv{background:#2e9e5b;color:#fff}
+.mdm-page .mbcl{background:#0f1a10;color:#555;border-color:#1a2e1a}
+.mdm-page .mtitle{color:#3dcc78}
+.mdm-page .tclr{color:#555;border-color:#1a2e1a}
+
+/* BLV colors */
+.blv-page{background:#0e0a00;color:#d8c8a8}
+.blv-page .hdr{background:#1a1000;border-bottom:2px solid #f5b731}
+.blv-page .hdr-title{color:#f5b731}
+.blv-page .summary{background:#2e1e00}
+.blv-page .sbox{background:#1a1000}
+.blv-page .slbl{color:#665533}
+.blv-page .ob-inp{border-bottom-color:#f5b731;color:#f5b731}
+.blv-page .toolbar{background:#140e00;border-bottom-color:#2e1e00}
+.blv-page .tadd{background:#c8963a;color:#1a0800}
+.blv-page .tprint{background:#f5b731;color:#0a0600}
+.blv-page .date-inp{background:#1a1000;border-color:#2e1e00;color:#d8c8a8}
+.blv-page .date-inp:focus{border-color:#f5b731}
+.blv-page thead tr{background:#140e00;border-bottom:2px solid #f5b731}
+.blv-page th{color:#f5b731}
+.blv-page .dsep td{background:#140e00;color:#f5b731;border-top-color:#2e1e00}
+.blv-page .obr td{background:rgba(245,183,49,.07);border-bottom:2px solid #f5b731}
+.blv-page .cbr td{background:rgba(68,136,255,.06);border-top:2px solid #4488ff}
+.blv-page .xb{color:#2e1e00}
+.blv-page .ftr{background:#1a1000;border-top-color:#2e1e00;color:#665533}
+.blv-page .modal{background:#1a1000;border-color:#2e1e00}
+.blv-page .minp{background:#140e00;border-color:#2e1e00;color:#d8c8a8}
+.blv-page .minp:focus{border-color:#f5b731}
+.blv-page .mbsv{background:#c8963a;color:#1a0800}
+.blv-page .mbcl{background:#140e00;color:#665533;border-color:#2e1e00}
+.blv-page .mtitle{color:#f5b731}
+.blv-page .tclr{color:#665533;border-color:#2e1e00}
+.blv-page td{color:#d8c8a8}
+.blv-page tbody tr{border-bottom-color:#1a1000}
+.blv-page tbody tr:nth-child(even){background:rgba(255,255,255,.01)}
+
+/* SHARED */
+.hdr{padding:7px 12px;flex-shrink:0;display:flex;align-items:center}
+.hdr-title{font-size:16px;font-weight:900;letter-spacing:1px;flex:1}
+.hdr-date{font-size:10px;color:#555}
+.summary{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:1px;flex-shrink:0}
+.sbox{padding:5px 4px;text-align:center}
+.slbl{font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:#555;margin-bottom:2px}
+.sval{font-size:12px;font-weight:700}
+.sin .sval{color:#3dcc78}
+.sout .sval{color:#f5b731}
+.sbal .sval{color:#4488ff}
+.ob-inp{background:transparent;border:none;border-bottom:1px solid;font-size:12px;font-weight:700;width:65px;outline:none;text-align:center;padding:1px 0;font-family:Arial,sans-serif}
+.toolbar{display:flex;align-items:center;gap:5px;padding:5px 8px;border-bottom:1px solid;flex-shrink:0}
+.tbtn{border:none;border-radius:4px;padding:5px 9px;font-size:11px;font-weight:700;cursor:pointer;font-family:Arial,sans-serif}
+.tbtn:active{opacity:.7}
+.tclr{background:transparent;border:1px solid}
+.date-inp{border:1px solid;border-radius:3px;font-size:11px;padding:3px 4px;outline:none;margin-left:auto}
+.tw{flex:1;overflow-y:auto;overflow-x:auto}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+col.cn{width:20px}col.cd{width:52px}col.cop{width:58px}col.ci{width:52px}col.ct{width:58px}col.co{width:52px}col.cb{width:58px}col.cx{width:16px}
+thead{position:sticky;top:0;z-index:10}
+th{padding:5px 2px;font-size:9px;font-weight:700;text-transform:uppercase;text-align:center}
+tbody tr{border-bottom:1px solid rgba(255,255,255,.04)}
+tbody tr:nth-child(even){background:rgba(255,255,255,.015)}
+tr.dsep td{padding:4px 5px;font-size:9px;font-weight:700}
+td{padding:3px 2px;vertical-align:middle;text-align:center}
+.rno{font-size:10px;color:#444}
+.bv{font-size:11px;font-weight:700}
+.bvp{color:#3dcc78}.bvn{color:#f06060}.bvz{color:#444}
+.bvo{font-size:12px;font-weight:900}
+.bvc{font-size:12px;font-weight:900}
+.xb{background:none;border:none;cursor:pointer;font-size:12px;padding:2px 3px}
+.xb:active{color:#f06060!important}
+.empty{text-align:center;padding:28px 16px;color:#444;font-size:12px}
+.ftr{padding:4px 12px;font-size:10px;flex-shrink:0;text-align:center}
+.mbg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:100;align-items:flex-end;justify-content:center}
+.mbg.show{display:flex}
+.modal{border:1px solid;border-radius:12px 12px 0 0;padding:16px 14px 26px;width:100%;max-width:480px}
+.mtitle{font-size:17px;font-weight:900;margin-bottom:13px}
+.mrow{display:flex;flex-direction:column;gap:3px;margin-bottom:10px}
+.mlbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#555}
+.minp{border:1.5px solid;border-radius:5px;font-size:15px;padding:9px 10px;outline:none;width:100%;font-family:Arial,sans-serif}
+.ms{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mbs{display:flex;gap:8px;margin-top:8px}
+.mb{flex:1;padding:11px;border:none;border-radius:6px;font-size:13px;font-weight:800;cursor:pointer;font-family:Arial,sans-serif}
+.mb:active{opacity:.75}
+</style>
+</head>
+<body>
+
+<div class="tabbar">
+  <div class="tab mdm active" onclick="switchTab('mdm')">MDM Stock</div>
+  <div class="tab blv" onclick="switchTab('blv')">Balvatika Stock</div>
+</div>
+
+<!-- MDM PAGE -->
+<div class="page mdm-page active" id="mdmPage">
+  <div class="hdr">
+    <div class="hdr-title">MDM Stock Book</div>
+    <div class="hdr-date" id="mdmDate"></div>
+  </div>
+  <div class="summary">
+    <div class="sbox">
+      <div class="slbl">Opening</div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:2px">
+        <input id="mdmOB" type="text" inputmode="decimal" placeholder="0.00" class="ob-inp" oninput="saveOB('mdm')" onchange="saveOB('mdm')">
+        <span style="font-size:9px;color:#555">qtl</span>
+      </div>
+    </div>
+    <div class="sbox sin"><div class="slbl">Total IN</div><div class="sval" id="mdmSumIn">0.00</div></div>
+    <div class="sbox sout"><div class="slbl">Total OUT</div><div class="sval" id="mdmSumOut">0.00</div></div>
+    <div class="sbox sbal"><div class="slbl">Closing</div><div class="sval" id="mdmSumBal">0.00</div></div>
+  </div>
+  <div class="toolbar">
+    <button class="tbtn tadd" onclick="openModal('mdm')">+ Add Entry</button>
+    <button class="tbtn tprint" onclick="window.print()">Print</button>
+    <button class="tbtn tclr" onclick="clearAll('mdm')">Clear</button>
+    <input type="date" class="date-inp" id="mdmFdate" onchange="render('mdm')">
+  </div>
+  <div class="tw">
+    <table>
+      <colgroup><col class="cn"><col class="cd"><col class="cop"><col class="ci"><col class="ct"><col class="co"><col class="cb"><col class="cx"></colgroup>
+      <thead><tr><th>#</th><th>Date</th><th>Open<br>qtl</th><th>IN<br>qtl</th><th>Total<br>qtl</th><th>OUT<br>qtl</th><th>Close<br>qtl</th><th></th></tr></thead>
+      <tbody id="mdmTbody"></tbody>
+    </table>
+  </div>
+  <div class="ftr" id="mdmFtr">0 entries</div>
+  <div class="mbg" id="mdmMbg" onclick="bgClose(event,'mdm')">
+    <div class="modal">
+      <div class="mtitle">New Entry</div>
+      <div class="mrow"><span class="mlbl">Date</span><input class="minp" type="date" id="mdmMDate"></div>
+      <div class="mrow"><span class="mlbl">Description</span><input class="minp" type="text" id="mdmMDesc" placeholder="e.g. Stock received, Issued..."></div>
+      <div class="ms">
+        <div class="mrow"><span class="mlbl">Rice IN (qtl)</span><input class="minp" type="text" id="mdmMIn" placeholder="0.00" inputmode="decimal"></div>
+        <div class="mrow"><span class="mlbl">Rice OUT (qtl)</span><input class="minp" type="text" id="mdmMOut" placeholder="0.00" inputmode="decimal"></div>
+      </div>
+      <div class="mbs">
+        <button class="mb mbcl" onclick="closeModal('mdm')">Cancel</button>
+        <button class="mb mbsv" onclick="saveEntry('mdm')">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BALVATIKA PAGE -->
+<div class="page blv-page" id="blvPage">
+  <div class="hdr">
+    <div class="hdr-title">Balvatika Stock Book</div>
+    <div class="hdr-date" id="blvDate"></div>
+  </div>
+  <div class="summary">
+    <div class="sbox">
+      <div class="slbl">Opening</div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:2px">
+        <input id="blvOB" type="text" inputmode="decimal" placeholder="0.00" class="ob-inp" oninput="saveOB('blv')" onchange="saveOB('blv')">
+        <span style="font-size:9px;color:#665533">qtl</span>
+      </div>
+    </div>
+    <div class="sbox sin"><div class="slbl">Total IN</div><div class="sval" id="blvSumIn">0.00</div></div>
+    <div class="sbox sout"><div class="slbl">Total OUT</div><div class="sval" id="blvSumOut">0.00</div></div>
+    <div class="sbox sbal"><div class="slbl">Closing</div><div class="sval" id="blvSumBal">0.00</div></div>
+  </div>
+  <div class="toolbar">
+    <button class="tbtn tadd" onclick="openModal('blv')">+ Add Entry</button>
+    <button class="tbtn tprint" onclick="window.print()">Print</button>
+    <button class="tbtn tclr" onclick="clearAll('blv')">Clear</button>
+    <input type="date" class="date-inp" id="blvFdate" onchange="render('blv')">
+  </div>
+  <div class="tw">
+    <table>
+      <colgroup><col class="cn"><col class="cd"><col class="cop"><col class="ci"><col class="ct"><col class="co"><col class="cb"><col class="cx"></colgroup>
+      <thead><tr><th>#</th><th>Date</th><th>Open<br>qtl</th><th>IN<br>qtl</th><th>Total<br>qtl</th><th>OUT<br>qtl</th><th>Close<br>qtl</th><th></th></tr></thead>
+      <tbody id="blvTbody"></tbody>
+    </table>
+  </div>
+  <div class="ftr" id="blvFtr">0 entries</div>
+  <div class="mbg" id="blvMbg" onclick="bgClose(event,'blv')">
+    <div class="modal">
+      <div class="mtitle">New Entry</div>
+      <div class="mrow"><span class="mlbl">Date</span><input class="minp" type="date" id="blvMDate"></div>
+      <div class="mrow"><span class="mlbl">Description</span><input class="minp" type="text" id="blvMDesc" placeholder="e.g. Stock received, Issued..."></div>
+      <div class="ms">
+        <div class="mrow"><span class="mlbl">Rice IN (qtl)</span><input class="minp" type="text" id="blvMIn" placeholder="0.00" inputmode="decimal"></div>
+        <div class="mrow"><span class="mlbl">Rice OUT (qtl)</span><input class="minp" type="text" id="blvMOut" placeholder="0.00" inputmode="decimal"></div>
+      </div>
+      <div class="mbs">
+        <button class="mb mbcl" onclick="closeModal('blv')">Cancel</button>
+        <button class="mb mbsv" onclick="saveEntry('blv')">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+var KEYS = {mdm:"rsb_mdm_v1", blv:"rsb_blv_v1"};
+var editIds = {mdm:null, blv:null};
+var allEntries = {mdm:[], blv:[]};
+
+function fm(n){ return n.toFixed(2); }
+function pf(s){ return parseFloat(String(s).replace(",",".")) || 0; }
+function pad(n){ return String(n).padStart(2,"0"); }
+function today(){ var d=new Date(); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function fd(s){ if(!s) return ""; var p=s.split("-"); var mo=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]; return p[2]+" "+mo[parseInt(p[1])-1]; }
+function uid(){ return Date.now()+""+Math.floor(Math.random()*9999); }
+
+function switchTab(t){
+  document.querySelectorAll(".tab").forEach(function(el){el.classList.remove("active");});
+  document.querySelectorAll(".page").forEach(function(el){el.classList.remove("active");});
+  document.querySelector(".tab."+t).classList.add("active");
+  document.getElementById(t+"Page").classList.add("active");
+}
+
+function load(t){
+  try{
+    var d=localStorage.getItem(KEYS[t]);
+    allEntries[t]=d?JSON.parse(d):[];
+    var ob=localStorage.getItem(KEYS[t]+"_ob");
+    if(ob!==null) document.getElementById(t+"OB").value=ob;
+  }catch(x){ allEntries[t]=[]; }
+}
+
+function saveData(t){ try{ localStorage.setItem(KEYS[t],JSON.stringify(allEntries[t])); }catch(x){} }
+
+function saveOB(t){
+  try{ localStorage.setItem(KEYS[t]+"_ob", document.getElementById(t+"OB").value); }catch(x){}
+  render(t);
+}
+
+function openModal(t){
+  editIds[t]=null;
+  document.getElementById(t+"MDate").value=today();
+  document.getElementById(t+"MDesc").value="";
+  document.getElementById(t+"MIn").value="";
+  document.getElementById(t+"MOut").value="";
+  document.getElementById(t+"Mbg").className="mbg show";
+  setTimeout(function(){ document.getElementById(t+"MIn").focus(); },150);
+}
+
+function closeModal(t){ document.getElementById(t+"Mbg").className="mbg"; editIds[t]=null; }
+function bgClose(e,t){ if(e.target===document.getElementById(t+"Mbg")) closeModal(t); }
+
+function saveEntry(t){
+  var date=document.getElementById(t+"MDate").value||today();
+  var desc=document.getElementById(t+"MDesc").value.trim();
+  var ci=parseFloat(document.getElementById(t+"MIn").value)||0;
+  var co=parseFloat(document.getElementById(t+"MOut").value)||0;
+  if(ci===0&&co===0){ document.getElementById(t+"MIn").focus(); return; }
+  var entry={id:editIds[t]||uid(),date:date,desc:desc,ci:ci,co:co};
+  if(editIds[t]){
+    var idx=allEntries[t].findIndex(function(x){return x.id===editIds[t];});
+    if(idx>=0) allEntries[t][idx]=entry;
+  } else {
+    allEntries[t].push(entry);
+  }
+  allEntries[t].sort(function(a,b){return a.date.localeCompare(b.date);});
+  saveData(t); closeModal(t); render(t);
+}
+
+function delEntry(t,id){
+  if(!confirm("Delete?")) return;
+  allEntries[t]=allEntries[t].filter(function(x){return x.id!==id;});
+  saveData(t); render(t);
+}
+
+function clearAll(t){
+  if(!confirm("Clear ALL "+t+" entries?")) return;
+  allEntries[t]=[]; saveData(t); render(t);
+}
+
+function render(t){
+  load(t);
+  var fd2=document.getElementById(t+"Fdate").value;
+  var ob=parseFloat(document.getElementById(t+"OB").value)||0;
+  var entries=allEntries[t];
+
+  var totalIn=0,totalOut=0;
+  entries.forEach(function(e){totalIn+=e.ci;totalOut+=e.co;});
+  document.getElementById(t+"SumIn").textContent=fm(totalIn);
+  document.getElementById(t+"SumOut").textContent=fm(totalOut);
+  var closing=ob+totalIn-totalOut;
+  var bel=document.getElementById(t+"SumBal");
+  bel.textContent=fm(closing);
+  bel.style.color=closing>=0?"#4488ff":"#f06060";
+
+  var filtered=fd2?entries.filter(function(e){return e.date===fd2;}):entries;
+  var html="";
+
+  // Opening row
+  html+="<tr class=\"obr\"><td><span class=\"rno\">-</span></td><td style=\"font-size:9px;color:#555\">Open</td><td></td><td></td><td></td><td></td><td><span class=\"bvo\" style=\"color:"+(t==="mdm"?"#3dcc78":"#f5b731")+"\">"+fm(ob)+"</span></td><td></td></tr>";
+
+  if(filtered.length===0){
+    html+="<tr><td colspan=\"8\"><div class=\"empty\">No entries. Tap + Add Entry</div></td></tr>";
+  } else {
+    var groups={},order=[];
+    filtered.forEach(function(e){ if(!groups[e.date]){groups[e.date]=[];order.push(e.date);} groups[e.date].push(e); });
+
+    var runBal=ob;
+    if(fd2) entries.forEach(function(e){ if(e.date<fd2) runBal+=e.ci-e.co; });
+
+    var rn=0;
+    order.forEach(function(date){
+      var dIn=0,dOut=0;
+      groups[date].forEach(function(e){dIn+=e.ci;dOut+=e.co;});
+      var dOpen=runBal, dClose=dOpen+dIn-dOut;
+      var dcc=dClose>=dOpen?(t==="mdm"?"#3dcc78":"#f5b731"):"#f06060";
+      html+="<tr class=\"dsep\"><td colspan=\"8\"><b>"+fd(date)+"</b> | Open: <span style=\"color:"+(t==="mdm"?"#3dcc78":"#f5b731")+"\">"+fm(dOpen)+"</span> +IN: <span style=\"color:#88dd99\">"+fm(dIn)+"</span> -OUT: <span style=\"color:#f5b731\">"+fm(dOut)+"</span> | Close: <span style=\"color:"+dcc+"\">"+fm(dClose)+"</span></td></tr>";
+
+      groups[date].forEach(function(e){
+        rn++;
+        var rowOpen=runBal;
+        runBal+=e.ci-e.co;
+        var rowTotal=rowOpen+e.ci;
+        var bc=runBal>0?"bvp":(runBal<0?"bvn":"bvz");
+        var desc=e.desc?("<br><span style=\"font-size:9px;color:#555\">"+e.desc+"</span>"):"";
+        html+="<tr>"+
+          "<td><span class=\"rno\">"+rn+"</span></td>"+
+          "<td style=\"font-size:10px;color:#666\">"+fd(e.date)+desc+"</td>"+
+          "<td><span style=\"font-size:11px;font-weight:700;color:"+(t==="mdm"?"#3dcc78":"#f5b731")+"\">"+fm(rowOpen)+"</span></td>"+
+          "<td><span class=\"bv\" style=\"color:#88dd99\">"+(e.ci>0?fm(e.ci):"")+"</span></td>"+
+          "<td><span style=\"font-size:11px;font-weight:700;color:#4488ff\">"+fm(rowTotal)+"</span></td>"+
+          "<td><span class=\"bv\" style=\"color:#f5b731\">"+(e.co>0?fm(e.co):"")+"</span></td>"+
+          "<td><span class=\"bv "+bc+"\">"+fm(runBal)+"</span></td>"+
+          "<td><button class=\"xb\" onclick=\"delEntry('"+t+"','"+e.id+"')\">x</button></td></tr>";
+      });
+    });
+  }
+
+  // Closing row
+  var cc=closing>=0?"#4488ff":"#f06060";
+  html+="<tr class=\"cbr\">"+
+    "<td><span class=\"rno\">-</span></td>"+
+    "<td style=\"font-size:9px;color:#4488ff\">Close</td>"+
+    "<td style=\"font-size:10px;font-weight:700;color:"+(t==="mdm"?"#3dcc78":"#f5b731")+"\">"+fm(ob)+"</td>"+
+    "<td style=\"font-size:10px;font-weight:700;color:#88dd99\">"+fm(totalIn)+"</td>"+
+    "<td style=\"font-size:10px;font-weight:700;color:#4488ff\">"+fm(ob+totalIn)+"</td>"+
+    "<td style=\"font-size:10px;font-weight:700;color:#f5b731\">"+fm(totalOut)+"</td>"+
+    "<td><span class=\"bvc\" style=\"color:"+cc+"\">"+fm(closing)+"</span></td>"+
+    "<td></td></tr>";
+
+  document.getElementById(t+"Tbody").innerHTML=html;
+  document.getElementById(t+"Ftr").textContent=filtered.length+" entries"+(fd2?" on "+fd(fd2):" total");
+}
+
+function setDate(){
+  var d=new Date();
+  var mo=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var dy=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  var s=dy[d.getDay()]+" "+d.getDate()+" "+mo[d.getMonth()]+" "+d.getFullYear();
+  document.getElementById("mdmDate").textContent=s;
+  document.getElementById("blvDate").textContent=s;
+}
+
+setDate(); load("mdm"); load("blv"); render("mdm"); render("blv");
+</script>
+</body>
+</html>
